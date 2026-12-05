@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>خَمِّن يا رجّال</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b1240;--ink:#fff;--mute:#b9b0e0;--green:#1fb36b;--red:#e5483f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:'Tajawal',Tahoma,sans-serif;font-weight:700}
+.s{display:none;position:relative;height:100%;padding:20px;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.s.on{display:flex}
+h1{font-family:'Lalezar','Tajawal',sans-serif;font-weight:400;font-size:60px;margin:0;line-height:1.1}
+p{margin:0;color:var(--mute);max-width:330px;line-height:1.7;font-weight:500}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:350px}
+.cats button{display:flex;flex-direction:column;gap:2px;border:0;border-radius:18px;padding:16px 8px;color:#fff;font:inherit;font-size:22px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.28)}
+.cats button small{font-size:13px;font-weight:500;opacity:.9}
+.cats button.off{opacity:.3;box-shadow:none}
+.go{background:var(--green);color:#fff;border:0;border-radius:999px;font:inherit;font-family:'Lalezar',sans-serif;font-size:30px;padding:10px 64px;box-shadow:0 6px 0 #0d7a45;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#cd{font-family:'Lalezar',sans-serif;font-size:160px;line-height:1}
+#play{padding:0;justify-content:space-between;background:#e8603c}
+.top{display:flex;justify-content:space-between;width:100%;padding:14px 24px;font-family:'Lalezar',sans-serif;font-size:34px}
+#word{flex:1;display:flex;align-items:center;justify-content:center;font-family:'Lalezar','Tajawal',sans-serif;font-size:clamp(56px,16vw,110px);line-height:1.15;padding:0 16px;word-break:break-word}
+#en{font-size:20px;font-weight:500;opacity:.85;padding-bottom:22px;max-width:90%}
+.flash{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;font-family:'Lalezar',sans-serif;font-size:96px;z-index:5;line-height:1.1}
+.flash small{font-family:'Tajawal',sans-serif;font-size:22px;letter-spacing:.1em}
+#ts{position:absolute;bottom:6px;left:0;right:0;font-size:12px;font-weight:500;opacity:.6}
+.row{display:none;width:100%;gap:0}.row.show{display:flex}
+.row button{flex:1;border:0;border-radius:0;padding:16px;font-family:'Lalezar',sans-serif;font-size:26px;color:#fff}
+#no{background:var(--red)}#yes{background:var(--green)}
+.big{font-family:'Lalezar',sans-serif;font-size:110px;line-height:1}
+.list{max-height:34vh;overflow:auto;width:100%;max-width:340px;text-align:right;font-size:16px;font-weight:500;color:var(--mute)}
+.list i{font-style:normal;opacity:.7;font-size:13px}
+@media (orientation:portrait){#play,#ready{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-origin:top left;transform:translateX(100vw) rotate(90deg)}}
+</style>
+</head>
+<body>
+<div class="s on" id="home">
+  <h1>خَمِّن يا رجّال</h1>
+  <p>حُطّ التلفون على جبهتك والشباب يوصفوا لك الكلمة. ميِّله لتحت = صَحّ، ولفوق = عَدِّي.<br>Hold it on your forehead. Tilt down = correct, tilt up = pass.</p>
+  <div class="cats" id="cats"></div>
+  <button class="go" id="start">ابدا</button>
+</div>
+<div class="s" id="ready"><p>لُفّ التلفون على جنبه وحُطّه على جبهتك<br>Turn it sideways, hold it on your forehead</p><div id="cd">3</div></div>
+<div class="s" id="play">
+  <div class="flash" id="flash"></div>
+  <div class="top"><span id="time">60</span><span id="score">0</span></div>
+  <div id="word"></div>
+  <div id="en"></div>
+  <div class="row" id="rowb"><button id="no">عَدِّي</button><button id="yes">صَحّ</button></div>
+  <div id="ts"></div>
+</div>
+<div class="s" id="end">
+  <p>خلص الوقت! Time's up!</p>
+  <div class="big" id="final">0</div>
+  <p id="msg"></p>
+  <div class="list" id="log"></div>
+  <button class="go" id="again">كَمّان مرّة</button>
+</div>
+<script>
+var D=[
+{n:"أكلات",e:"Food",c:"#e8603c",w:[["سلتة","Saltah, Yemeni stew"],["فحسة","Fahsa, lamb stew"],["شفوت","Shafoot, yogurt and bread"],["عصيد","Aseed, thick porridge"],["زربيان","Zurbian, spiced rice and meat"],["مندي","Mandi"],["حنيذ","Haneeth, slow-roasted meat"],["بنت الصحن","Bint al-Sahn, honey pastry"],["لحوح","Lahooh, spongy flatbread"],["ملوج","Malooj, flatbread"],["مَعصوب","Ma'soub, banana dessert"],["كدم","Kudum, bread roll"],["حلبة","Hilba, fenugreek dip"],["فتّة","Fatta"],["شاهي عدني","Adeni tea"],["مظبي","Madhbi, grilled meat"],["سمبوسة","Samosa"],["قهوة قشر","Qishr, husk coffee"]]},
+{n:"أماكن",e:"Places",c:"#2b8ae0",w:[["إب","Ibb"],["صنعاء","Sanaa"],["عدن","Aden"],["تعز","Taiz"],["جبلة","Jibla"],["السحول","Al-Sahool"],["جبل بعدان","Mount Badan"],["باب اليمن","Bab al-Yemen"],["سقطرى","Socotra"],["المكلا","Mukalla"],["الحديدة","Hodeidah"],["ذي السفال","Dhi Al-Sufal"],["قلعة القاهرة","Cairo Castle, Taiz"],["سد مأرب","Marib Dam"],["شبام","Shibam"],["مدينة إب القديمة","Old City of Ibb"]]},
+{n:"أشياء",e:"Things",c:"#8a4fd6",w:[["الجنبية","Jambiya, dagger"],["القات","Qat"],["المَداعة","Madaa'a, water pipe"],["المعوز","Ma'waz, wrap skirt"],["الدبّة","Water jerrycan"],["الموتر","Motorbike"],["الباص","Minibus"],["الشمعة","Candle"],["الطاقة الشمسية","Solar power"],["الجوّال","Mobile phone"],["الطشت","Basin"],["الفانوس","Lantern"],["الشال","Shawl"],["الصحن","Plate"]]},
+{n:"حياة وعادات",e:"Life",c:"#12a38a",w:[["مقيل","Maqeel, qat gathering"],["عرس","Wedding"],["زفة","Wedding procession"],["مبيت","Overnight stay"],["تخزين القات","Chewing qat"],["شراء الغاز","Buying gas"],["طابور الديزل","Diesel queue"],["صلاة العيد","Eid prayer"],["عيد الأضحى","Eid al-Adha"],["رمضان","Ramadan"],["سوق الجمعة","Friday market"],["الحرث","Plowing"],["المطر","Rain"],["الضيافة","Hospitality"],["الغدا","Lunch"],["الفطور","Breakfast"]]}
+];
+var sel=D.map(function(){return true}),cur=[],q=[],score=0,t=60,iv,log=[],item=null;
+var tilt=false,lock=false,armed=false,playing=false,hooked=false,gotO=0,gotM=0,perm='';
+var IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+var $=function(i){return document.getElementById(i)};
+function show(i){document.querySelectorAll('.s').forEach(function(e){e.classList.remove('on')});$(i).classList.add('on')}
+D.forEach(function(d,i){var b=document.createElement('button');b.style.background=d.c;b.innerHTML=d.n+'<small>'+d.e+'</small>';b.onclick=function(){sel[i]=!sel[i];b.classList.toggle('off',!sel[i])};$('cats').appendChild(b)});
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
+function next(){if(!q.length)q=shuffle(cur.slice());item=q.pop();$('word').textContent=item.a;$('en').textContent=item.e;$('play').style.background=item.c}
+function mark(ok){if(lock)return;lock=true;log.push((ok?'✓ ':'✗ ')+item.a+' <i>'+item.e+'</i>');if(ok){score++;$('score').textContent=score;buzz(40)}else buzz(15);var f=$('flash');f.style.background=ok?'var(--green)':'var(--red)';f.innerHTML=(ok?'صَحّ!':'عَدِّي')+'<small>'+(ok?'CORRECT':'PASS')+'</small>';f.style.display='flex';setTimeout(function(){f.style.display='none';if(playing)next();lock=false},550)}
+function handle(z){if(!playing||lock)return;if(Math.abs(z)<0.4){armed=true;return}if(!armed)return;if(z<-0.7){armed=false;mark(true)}else if(z>0.7){armed=false;mark(false)}}
+function onO(e){if(e.beta==null||e.gamma==null)return;gotO++;var r=Math.PI/180;handle(Math.cos(e.beta*r)*Math.cos(e.gamma*r))}
+function onM(e){var a=e.accelerationIncludingGravity;if(!a||a.z==null)return;gotM++;if(gotO>0)return;handle((IOS?-1:1)*a.z/9.8)}
+function hook(){if(!hooked){hooked=true;window.addEventListener('deviceorientation',onO);window.addEventListener('devicemotion',onM)}}
+function askTilt(cb){var D0=window.DeviceOrientationEvent;if(D0&&typeof D0.requestPermission==='function'){D0.requestPermission().then(function(s){perm=s;if(s==='granted')hook();cb()}).catch(function(){perm='blocked';hook();cb()})}else{perm='none';hook();cb()}}
+function begin(){
+  cur=[];D.forEach(function(d,i){if(sel[i])d.w.forEach(function(w){cur.push({a:w[0],e:w[1],c:d.c})})});
+  if(!cur.length)D.forEach(function(d){d.w.forEach(function(w){cur.push({a:w[0],e:w[1],c:d.c})})});
+  q=shuffle(cur.slice());score=0;t=60;log=[];$('score').textContent=0;$('time').textContent=60;
+  show('ready');var c=3;$('cd').textContent=c;
+  var r=setInterval(function(){c--;if(c>0){$('cd').textContent=c}else{clearInterval(r);run()}},900);
+}
+function run(){
+  show('play');$('rowb').classList.remove('show');playing=true;armed=false;lock=false;next();
+  iv=setInterval(function(){t--;$('time').textContent=t;
+    var ok=(gotO+gotM)>0;
+    if(!ok&&t<=57)$('rowb').classList.add('show');
+    $('ts').textContent=ok?'':(perm==='denied'?'الإذن مرفوض / Motion permission denied':perm==='blocked'?'المتصفح منعها / Browser blocked sensors':'ما جا شي من الحساسات / No sensor data');
+    if(t<=0){clearInterval(iv);finish()}},1000);
+}
+function finish(){
+  playing=false;buzz([100,60,100]);show('end');$('final').textContent=score;
+  $('msg').textContent=score>=12?'يا سلام عليك! أنت مَعلِّم!':score>=6?'ما شاء الله، حلو مرّة!':'عادك تحتاج تمرين، جرّب كَمّان مرّة!';
+  $('log').innerHTML=log.join('<br>');
+}
+$('start').onclick=function(){askTilt(begin)};$('again').onclick=function(){show('home')};
+$('yes').onclick=function(){mark(true)};$('no').onclick=function(){mark(false)};
+</script>
+</body>
+</html>
